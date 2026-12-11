@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heimilið</title>
+<meta name="claude:search" content="Heimilissíða með matseðli vikunnar, sameiginlegum innkaupalista og hugmyndabanka að kvöldmat. Vikan birtist sem listi frá mánudegi til sunnudags þar sem hægt er að velja rétt, fá handahófskennda tillögu eða fylla vikuna sjálfvirkt. Réttum er raðað í flokka og hráefni má senda beint á innkaupalistann. Meal planner, weekly dinner menu and grocery list.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: hlýlegt, hagnýtt eldhústæki — rólegt, skýrt, notað daglega
+   IDEA: ísskápshurðin — vikuseðill, innkaupablokk og uppskriftabox
+   PICTURE: vikan sjálf sem listi með stórum hangandi dögum, efst
+   COLOUR/TYPE: djúpgrænt svið, hvítur pappír, tómatrauður hreimur · Fraunces + Figtree
+   LAYOUT: grænn haus → vika | innkaupalisti → hugmyndir → uppskriftabox */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111b18);--paper:light-dark(#f3f6f2,#18251f);--ink:light-dark(#1b2c26,#e8efea);--soft:light-dark(#5d6d66,#9db0a7);--line:light-dark(#dce4de,#2a3a33);--green:light-dark(#1f4d3f,#16372d);--acc:light-dark(#d9442b,#ff6f55);--card:light-dark(#fff,#1d2c26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:26px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-weight:600}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.grn{background:var(--green);border-color:var(--green);color:#fff}
+.ib{width:40px;height:40px;border:0;background:none;border-radius:10px;display:inline-grid;place-items:center;color:var(--soft)}
+.ib:hover{background:var(--paper);color:var(--ink)}
+.ib svg{width:18px;height:18px}
+input[type=text],textarea,select{font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px;min-height:44px;width:100%}
+.note{font-size:13px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--green);color:#fff;padding:30px 0 24px}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px}
+.top h1{font-size:clamp(34px,5vw,48px)}
+.top .sub{opacity:.8;margin-top:6px}
+.nav{display:flex;gap:6px;flex-wrap:wrap}
+.nav a{color:#fff;text-decoration:none;padding:9px 14px;border-radius:99px;background:rgba(255,255,255,.12);font-weight:600;font-size:15px}
+.nav a:hover{background:rgba(255,255,255,.22)}
+.st{font-size:13px;opacity:.75;display:flex;align-items:center;gap:6px;width:100%;margin-top:-4px}
+.st i{width:8px;height:8px;border-radius:50%;background:#9fd3b4}
+.st.off i{background:#ffb199}
+@media(max-width:600px){.top .nav{width:100%}.top .nav a{flex:1;text-align:center;padding:9px 6px;font-size:14px}}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div><h1>Heimilið</h1><div class="sub" id="wkLabel">Matseðill og innkaup</div></div>
+    <nav class="nav"><a href="#matsedill">Matseðill</a><a href="#innkaup">Innkaupalisti</a><a href="#hugmyndir">Hugmyndir</a><a href="#rettir">Réttirnir</a></nav>
+    <div class="st" id="st"><i></i><span>Tengist…</span></div>
+  </div>
+</header>
+
+<style>
+.main{display:grid;gap:clamp(20px,3vw,36px);padding-block:32px 40px;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.wknav{display:flex;gap:4px;align-items:center}
+.days{list-style:none;margin:0;padding:6px 18px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(20,50,40,.35)}
+.day{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:68px;padding:8px 0;border-bottom:1px solid var(--line);position:relative}
+.day:last-child{border-bottom:0}
+.day.we .dn b{color:var(--green)}
+.day.today::before{content:"";position:absolute;left:-18px;top:12px;bottom:12px;width:4px;border-radius:0 4px 4px 0;background:var(--acc)}
+.tag{display:inline-block;font-family:Figtree,sans-serif;font-size:12px;line-height:1.5;font-weight:700;color:#fff;background:var(--acc);border-radius:99px;padding:1px 9px;margin-left:8px;vertical-align:3px}
+.dn b{display:block;font-family:Fraunces,Georgia,serif;font-size:22px;line-height:1.1;white-space:nowrap}
+.dn span{font-size:13px;color:var(--soft);white-space:nowrap}
+.day.today .dn b{color:var(--acc)}
+.dm{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.mealbtn{border:0;background:none;padding:4px 0;text-align:left;font-size:18px;font-weight:600;line-height:1.3}
+.mealbtn:hover{text-decoration:underline;text-decoration-color:var(--acc)}
+.add{border:0;background:none;border-radius:10px;min-height:44px;padding:0 12px;margin-left:-12px;color:var(--soft);font-weight:500;width:100%;text-align:left}
+.add:hover{background:var(--paper);color:var(--acc)}
+.pill{font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--c) 18%,transparent);color:light-dark(color-mix(in srgb,var(--c) 75%,#000),color-mix(in srgb,var(--c) 60%,#fff));white-space:nowrap}
+.dx{display:flex}
+.wkact{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.wkact .btn:last-child{margin-left:auto;color:var(--soft)}
+@media(max-width:600px){.days{padding:4px 14px}.day{grid-template-columns:70px minmax(0,1fr)}.dx{grid-column:2;margin:-6px 0 0 -10px}.dn b{font-size:19px}.tag{display:block;width:max-content;margin:3px 0 0}.day.today::before{left:-14px}.wkact .btn{flex:1 1 auto}.wkact .btn:last-child{margin-left:0}}
+</style>
+<div class="wrap main">
+<section id="matsedill">
+  <div class="head">
+    <h2>Matseðill vikunnar</h2>
+    <div class="wknav">
+      <button class="ib" data-act="wk" data-d="-1" aria-label="Fyrri vika"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button class="btn" data-act="wk" data-d="0">Þessi vika</button>
+      <button class="ib" data-act="wk" data-d="1" aria-label="Næsta vika"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+  <ol class="days" id="days"></ol>
+  <div class="wkact">
+    <button class="btn pri" data-act="fill">Fylla í auða daga</button>
+    <button class="btn" data-act="wing">Hráefni vikunnar á lista</button>
+    <button class="btn" data-act="clearwk" data-c="Hreinsa vikuna">Hreinsa vikuna</button>
+  </div>
+</section>
+
+<style>
+.pad{background:var(--paper);border-radius:16px;padding:22px;position:sticky;top:16px;border:1px solid var(--line)}
+@media(max-width:900px){.pad{position:static}}
+.addrow{display:flex;gap:8px}
+.addrow .btn{flex:none}
+.shop{list-style:none;margin:14px 0 0;padding:0}
+.shop li{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid var(--line)}
+.shop li.empty{border:0;display:block;min-height:0;padding:28px 8px;text-align:center}
+.shop label{flex:1;display:flex;align-items:center;gap:12px;cursor:pointer;font-size:17px}
+.shop input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+.shop li.done label span{text-decoration:line-through;color:var(--soft)}
+.shopfoot{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-top:16px}
+.shopfoot .btn{flex:1 1 auto}
+.empty{color:var(--soft);padding:14px 0;font-size:15px}
+</style>
+<aside class="pad" id="innkaup">
+  <div class="head"><h2>Innkaupalisti</h2><span class="note" id="shopCount"></span></div>
+  <div class="addrow">
+    <input type="text" id="shopIn" placeholder="Mjólk, egg, brauð…" aria-label="Bæta á innkaupalista">
+    <button class="btn grn" data-act="sadd">Bæta við</button>
+  </div>
+  <ul class="shop" id="shop"></ul>
+  <div class="shopfoot">
+    <button class="btn" data-act="scopy">Afrita lista</button>
+    <button class="btn" data-act="sclear">Fjarlægja keypt</button>
+  </div>
+</aside>
+</div>
+
+<style>
+.ideas{background:var(--paper);padding:40px 0}
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:16px}
+.sgc{background:var(--card);border-radius:14px;padding:16px;border-top:5px solid var(--c);display:flex;flex-direction:column;gap:10px}
+.sgc h3{margin:0 0 4px;font-size:18px;line-height:1.3}
+.chips{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:auto}
+.chips button{min-height:40px;padding:0;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-size:13px;font-weight:600}
+.chips button:hover{border-color:var(--acc);color:var(--acc)}
+.chips button:disabled{opacity:.35;cursor:default;border-color:var(--line);color:inherit}
+</style>
+<section class="ideas" id="hugmyndir">
+  <div class="wrap">
+    <div class="head"><div><h2>Hugmyndir að kvöldmat</h2><div class="note" style="margin-top:6px">Réttir sem hafa ekki verið á seðlinum síðustu þrjár vikur. Smelltu á dag til að setja réttinn þar.</div></div>
+      <button class="btn pri" data-act="sugg">Nýjar hugmyndir</button></div>
+    <div class="sg" id="sugg"></div>
+  </div>
+</section>
+
+<style>
+.bank{padding-block:40px 64px}
+.cats{columns:3 280px;column-gap:16px;margin-top:16px}
+.cat{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:14px;overflow:hidden;background:var(--card);break-inside:avoid;margin-bottom:16px}
+.cat.off{opacity:.6}
+.ch{display:flex;align-items:center;gap:8px;padding:10px 8px 10px 14px;border-bottom:1px solid var(--line)}
+.ch b{flex:1;font-size:16px}
+.ch label{font-size:13px;color:var(--soft);display:flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer}
+.ch input{width:18px;height:18px;accent-color:var(--green)}
+.ml{list-style:none;margin:0;padding:6px 8px}
+.ml button{width:100%;text-align:left;border:0;background:none;padding:9px 6px;border-radius:8px;font-size:15px;line-height:1.35}
+.ml button:hover{background:var(--paper)}
+.ml small{display:block;color:var(--soft);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat .addrow{padding:0 10px 12px}
+.newcat{display:flex;gap:8px;margin-top:18px;max-width:520px}
+details{margin-top:18px;max-width:720px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details textarea{min-height:110px;margin:8px 0}
+</style>
+<section class="bank wrap" id="rettir">
+  <div class="head"><div><h2>Réttirnir okkar</h2><div class="note" style="margin-top:6px">Smelltu á rétt til að breyta nafni, flokki eða skrá hráefni. Flokkar sem eru ekki „í matseðli“ eru ekki notaðir þegar vikan er fyllt sjálfvirkt.</div></div></div>
+  <div class="cats" id="cats"></div>
+  <div class="newcat"><input type="text" id="catIn" placeholder="Nýr flokkur, t.d. Grillmatur" aria-label="Nýr flokkur"><button class="btn" data-act="cadd">Bæta við flokki</button></div>
+  <details>
+    <summary>Flytja inn marga rétti í einu</summary>
+    <textarea id="impIn" placeholder="Kjöt: Lambalæri, Nautasteik&#10;Fiskur: Ýsa í raspi, Fiskibollur"></textarea>
+    <div class="note">Ein lína á flokk: <b>Flokkur: réttur, réttur</b>. Nýir flokkar verða til sjálfkrafa.</div>
+    <button class="btn grn" style="margin-top:10px" data-act="imp">Flytja inn</button>
+  </details>
+</section>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(10,20,16,.5);display:none;align-items:flex-start;justify-content:center;padding:6vh 16px;z-index:10;overflow-y:auto}
+.ov.on{display:flex}
+.dlg{background:var(--bg);border-radius:16px;padding:20px;width:min(560px,100%);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.dlg h3{font-family:Fraunces,serif;font-size:22px;margin:0 0 12px}
+.dlg .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.plist{max-height:46vh;overflow-y:auto;margin-top:10px;border-top:1px solid var(--line)}
+.plist h4{margin:12px 0 4px;font-size:13px;color:var(--soft);font-weight:600}
+.plist button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 8px;border-radius:8px;font-size:16px}
+.plist button:hover{background:var(--paper)}
+.dlg label{display:block;font-size:13px;color:var(--soft);margin:12px 0 4px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.on{opacity:1}
+</style>
+<div class="ov" id="pick"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="pickT">
+  <h3 id="pickT">Veldu rétt</h3>
+  <input type="text" id="pickQ" placeholder="Leita…" aria-label="Leita að rétti">
+  <div class="row"><button class="btn pri" data-act="rand">Koma mér á óvart</button><button class="btn" data-act="close">Hætta við</button></div>
+  <div class="plist" id="plist"></div>
+  <label for="pickC">Eitthvað annað</label>
+  <div class="addrow"><input type="text" id="pickC" placeholder="T.d. Matarboð hjá ömmu"><button class="btn grn" data-act="custom">Setja inn</button></div>
+</div></div>
+
+<div class="ov" id="ed"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="edT">
+  <h3 id="edT">Breyta rétti</h3>
+  <label for="edN">Heiti</label><input type="text" id="edN">
+  <label for="edC">Flokkur</label><select id="edC"></select>
+  <label for="edI">Hráefni (aðskilin með kommu)</label><textarea id="edI" rows="3" placeholder="Hakk, laukur, tómatar í dós, spaghetti"></textarea>
+  <label for="edD">Setja á dag</label>
+  <div class="addrow"><select id="edD"></select><button class="btn" data-act="eplace">Setja</button></div>
+  <div class="row" style="justify-content:space-between"><button class="btn" data-act="edel" data-c="Eyða rétti">Eyða rétti</button><span style="display:flex;gap:8px"><button class="btn" data-act="eclose">Hætta við</button><button class="btn grn" data-act="esave">Vista</button></span></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const PAL=['#c2502f','#2f7a6d','#5b8c3a','#c99227','#7a5c3e','#4c6eaf','#8c5b8f','#a6594c','#3e8bb0','#6d7f2e'];
+const DN=['Mán','Þri','Mið','Fim','Fös','Lau','Sun'];
+const DNL=['Mánudagur','Þriðjudagur','Miðvikudagur','Fimmtudagur','Föstudagur','Laugardagur','Sunnudagur'];
+const MON=['jan.','feb.','mars','apríl','maí','júní','júlí','ág.','sept.','okt.','nóv.','des.'];
+const ICO={roll:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5M20 20v-4h-4"/></svg>',cart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h2l2.4 11h10.2L20 8H7"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>',x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
+const LKEY='heimilid-local-v1';
+const S={cats:new Map,meals:new Map,shop:new Map,plan:new Map};
+let db=null,wk=0,pickKey=null,edId=null,sugg=[],ready=false;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const monday=()=>{const t=today();return addD(t,-((t.getDay()+6)%7)+7*wk)};
+const weekDays=()=>{const m=monday();return [0,1,2,3,4,5,6].map(i=>addD(m,i))};
+const isoWeek=d=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const n=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-n);const y=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y)/864e5+1)/7)};
+const sortedCats=()=>[...S.cats].map(([id,c])=>({id,...c})).sort((a,b)=>(a.o||0)-(b.o||0));
+const mealsOf=cid=>[...S.meals].map(([id,m])=>({id,...m})).filter(m=>m.cat===cid).sort((a,b)=>(a.o||0)-(b.o||0));
+const catColor=cid=>S.cats.get(cid)?.color||'#888';
+const ingList=s=>String(s||'').split(/[,\n]/).map(x=>x.trim()).filter(Boolean);
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+function status(t,off){const e=$('st');e.className='st'+(off?' off':'');e.lastElementChild.textContent=t}
+function saveLocal(){if(db)return;try{localStorage.setItem(LKEY,JSON.stringify(Object.fromEntries(Object.keys(S).map(k=>[k,[...S[k]]]))))}catch(e){}}
+async function put(col,id,data){S[col].set(id,data);renderFor(col);if(db){try{await db.doc(col+'/'+id).set(data)}catch(e){toast('Ekki tókst að vista')}}else saveLocal()}
+async function del(col,id){S[col].delete(id);renderFor(col);if(db){try{await db.doc(col+'/'+id).delete()}catch(e){toast('Ekki tókst að eyða')}}else saveLocal()}
+function renderFor(col){if(col==='shop')renderShop();else{renderWeek();renderSugg();if(col!=='plan')renderCats()}}
+
+/* ---- vikan ---- */
+function renderWeek(){
+  const ds=weekDays(),tk=key(today());
+  $('wkLabel').textContent=`Vika ${isoWeek(ds[0])} · ${ds[0].getDate()}.${ds[0].getMonth()===ds[6].getMonth()?'':' '+MON[ds[0].getMonth()]+' '}–${ds[6].getDate()}. ${MON[ds[6].getMonth()]}`;
+  if(!ready){$('days').innerHTML='<li class="empty">Sæki gögn…</li>';return}
+  $('days').innerHTML=ds.map((d,i)=>{const k=key(d),p=S.plan.get(k),c=p&&S.cats.get(p.c);
+    return `<li class="day${k===tk?' today':''}${i>4?' we':''}"><div class="dn"><b>${DN[i]}${k===tk?'<span class="tag">Í dag</span>':''}</b><span>${d.getDate()}. ${MON[d.getMonth()]}</span></div>
+    <div class="dm">${p?`<button class="mealbtn" data-act="pick" data-k="${k}">${esc(p.name)}</button>${c?`<span class="pill" style="--c:${esc(c.color)}">${esc(c.name)}</span>`:''}`:`<button class="add" data-act="pick" data-k="${k}">+ Velja rétt…</button>`}</div>
+    <div class="dx">${p?`<button class="ib" data-act="reroll" data-k="${k}" title="Annar réttur" aria-label="Annar réttur">${ICO.roll}</button>${p.m&&ingList(S.meals.get(p.m)?.ing).length?`<button class="ib" data-act="ding" data-k="${k}" title="Hráefni á innkaupalista" aria-label="Hráefni á innkaupalista">${ICO.cart}</button>`:''}<button class="ib" data-act="dclear" data-k="${k}" title="Hreinsa dag" aria-label="Hreinsa dag">${ICO.x}</button>`:''}</div></li>`}).join('');
+}
+function recentIds(){const from=key(addD(today(),-21)),to=key(weekDays()[6]);return new Set([...S.plan].filter(([k])=>k>=from&&k<=to).map(([,p])=>p.m).filter(Boolean))}
+function menuCats(){return sortedCats().filter(c=>c.inMenu!==false&&mealsOf(c.id).length)}
+function pickMeal(cid,avoid){const all=mealsOf(cid);const fresh=all.filter(m=>!avoid.has(m.id));const pool=fresh.length?fresh:all;return pool[Math.floor(Math.random()*pool.length)]}
+function setDay(k,m){avoidSugg(m.id);return put('plan',k,{name:m.name,m:m.id,c:m.cat})}
+function avoidSugg(id){sugg=sugg.filter(x=>x!==id)}
+function fillWeek(){
+  const cats=menuCats();if(!cats.length){toast('Engir flokkar með réttum í matseðli');return}
+  const ds=weekDays().map(key),avoid=recentIds(),count={};
+  ds.forEach(k=>{const p=S.plan.get(k);if(p?.c)count[p.c]=(count[p.c]||0)+1});
+  let n=0;
+  ds.forEach((k,i)=>{if(S.plan.get(k))return;
+    const prev=S.plan.get(ds[i-1])?.c,next=S.plan.get(ds[i+1])?.c;
+    let opts=shuffle(cats).sort((a,b)=>(count[a.id]||0)-(count[b.id]||0));
+    const c=opts.find(c=>c.id!==prev&&c.id!==next)||opts[0];
+    const m=pickMeal(c.id,avoid);avoid.add(m.id);count[c.id]=(count[c.id]||0)+1;setDay(k,m);n++});
+  toast(n?`${n} dagar fylltir`:'Allir dagar eru þegar með rétt');
+}
+
+/* ---- innkaupalisti ---- */
+function renderShop(){
+  const items=[...S.shop].map(([id,s])=>({id,...s})).sort((a,b)=>(a.done-b.done)||(a.t-b.t));
+  const open=items.filter(i=>!i.done).length;
+  $('shopCount').textContent=items.length?`${open} eftir`:'';
+  $('shop').innerHTML=!ready?'<li class="empty">Sæki gögn…</li>':items.length?items.map(i=>`<li class="${i.done?'done':''}"><label><input type="checkbox" data-shop="${i.id}" ${i.done?'checked':''}><span>${esc(i.name)}</span></label><button class="ib" data-act="sdel" data-id="${i.id}" aria-label="Eyða ${esc(i.name)}">${ICO.x}</button></li>`).join(''):'<li class="empty">Listinn er tómur. Skrifaðu vöru hér að ofan eða sendu hráefni af matseðlinum.</li>';
+}
+function addShop(names){
+  const have=new Set([...S.shop.values()].filter(s=>!s.done).map(s=>s.name.toLowerCase()));let n=0,t=Date.now();
+  names.forEach(x=>{x=x.trim();if(!x||have.has(x.toLowerCase()))return;have.add(x.toLowerCase());put('shop',uid(),{name:x,done:false,t:t++});n++});
+  return n;
+}
+
+/* ---- hugmyndir ---- */
+function newSugg(){const avoid=recentIds();const ids=menuCats().flatMap(c=>mealsOf(c.id)).map(m=>m.id).filter(id=>!avoid.has(id));sugg=shuffle(ids).slice(0,8)}
+function renderSugg(){
+  if(!ready){$('sugg').innerHTML='';return}
+  sugg=sugg.filter(id=>S.meals.has(id));if(!sugg.length)newSugg();
+  const ds=weekDays();
+  $('sugg').innerHTML=sugg.length?sugg.map(id=>{const m=S.meals.get(id),c=S.cats.get(m.cat);
+    return `<div class="sgc" style="--c:${esc(c?.color||'#888')}">${c?`<span class="pill" style="--c:${esc(c.color)};align-self:flex-start">${esc(c.name)}</span>`:''}<h3>${esc(m.name)}</h3><div class="chips">${ds.map((d,i)=>{const k=key(d);return `<button data-act="place" data-m="${id}" data-k="${k}" ${S.plan.get(k)?'disabled':''} title="${DNL[i]}">${DN[i]}</button>`}).join('')}</div></div>`}).join(''):'<div class="empty">Engar hugmyndir eftir — allir réttirnir hafa verið á seðlinum nýlega. Bættu við fleiri réttum hér fyrir neðan.</div>';
+}
+
+/* ---- réttir og flokkar ---- */
+function renderCats(){
+  if(!ready){$('cats').innerHTML='';return}
+  const cs=sortedCats();
+  $('cats').innerHTML=cs.length?cs.map(c=>{const ms=mealsOf(c.id);
+    return `<div class="cat${c.inMenu===false?' off':''}" style="--c:${esc(c.color)}"><div class="ch"><b>${esc(c.name)} <span class="note">${ms.length}</span></b>
+      <label title="Notað þegar vikan er fyllt sjálfvirkt"><input type="checkbox" data-cat="${c.id}" ${c.inMenu!==false?'checked':''}>Í matseðli</label>
+      <button class="ib" data-act="cdel" data-c="${esc(c.name)}" data-id="${c.id}" aria-label="Eyða flokki ${esc(c.name)}">${ICO.x}</button></div>
+      <ul class="ml">${ms.map(m=>`<li><button data-act="edit" data-m="${m.id}">${esc(m.name)}${m.ing?`<small>${esc(m.ing)}</small>`:''}</button></li>`).join('')||'<li class="empty" style="padding:8px 6px">Enginn réttur ennþá.</li>'}</ul>
+      <div class="addrow"><input type="text" id="ma-${c.id}" data-enter="madd" data-c="${c.id}" placeholder="Nýr réttur…" aria-label="Nýr réttur í ${esc(c.name)}"><button class="btn" data-act="madd" data-c="${c.id}">+</button></div></div>`}).join(''):'<div class="empty">Engir flokkar ennþá. Búðu til flokk hér fyrir neðan.</div>';
+}
+function addCat(name){const id=uid();put('cats',id,{name,color:PAL[S.cats.size%PAL.length],inMenu:true,o:Date.now()});return id}
+
+/* ---- gluggar ---- */
+function openPick(k){pickKey=k;const d=new Date(k+'T12:00');$('pickT').textContent=`${DNL[(d.getDay()+6)%7]} ${d.getDate()}. ${MON[d.getMonth()]}`;$('pickQ').value='';$('pickC').value='';renderPick();$('pick').classList.add('on');$('pickQ').focus()}
+function renderPick(){const q=$('pickQ').value.trim().toLowerCase();
+  $('plist').innerHTML=sortedCats().map(c=>{const ms=mealsOf(c.id).filter(m=>!q||m.name.toLowerCase().includes(q));return ms.length?`<h4>${esc(c.name)}</h4>`+ms.map(m=>`<button data-act="choose" data-m="${m.id}">${esc(m.name)}</button>`).join(''):''}).join('')||'<div class="empty">Ekkert fannst.</div>'}
+function openEd(id){edId=id;const m=S.meals.get(id);if(!m)return;$('edN').value=m.name;$('edI').value=m.ing||'';
+  $('edC').innerHTML=sortedCats().map(c=>`<option value="${c.id}" ${c.id===m.cat?'selected':''}>${esc(c.name)}</option>`).join('');
+  $('edD').innerHTML=weekDays().map((d,i)=>`<option value="${key(d)}">${DNL[i]} ${d.getDate()}. ${MON[d.getMonth()]}${S.plan.get(key(d))?' (frátekið)':''}</option>`).join('');
+  $('ed').classList.add('on');$('edN').focus()}
+const closeAll=()=>{$('pick').classList.remove('on');$('ed').classList.remove('on')};
+function armed(b){if(b.dataset.arm)return true;const t=b.textContent;b.dataset.arm=1;b.textContent='Viss? Smelltu aftur';setTimeout(()=>{delete b.dataset.arm;b.textContent=b.dataset.c||t},3000);return false}
+
+/* ---- atburðir ---- */
+const A={
+  wk:b=>{const d=+b.dataset.d;wk=d?wk+d:0;newSugg();renderWeek();renderSugg()},
+  fill:fillWeek,
+  clearwk:b=>{if(!armed(b))return;weekDays().forEach(d=>{const k=key(d);if(S.plan.get(k))del('plan',k)})},
+  wing:()=>{const n=addShop(weekDays().flatMap(d=>{const p=S.plan.get(key(d));return p?.m?ingList(S.meals.get(p.m)?.ing):[]}));toast(n?`${n} vörur settar á listann`:'Engin ný hráefni — skráðu hráefni við réttina')},
+  pick:b=>openPick(b.dataset.k),
+  reroll:b=>{const k=b.dataset.k,p=S.plan.get(k),avoid=recentIds();if(p?.m)avoid.add(p.m);
+    const cid=p?.c&&mealsOf(p.c).length>1?p.c:(menuCats()[Math.floor(Math.random()*menuCats().length)]||{}).id;if(!cid)return;const m=pickMeal(cid,avoid);if(m)setDay(k,m)},
+  dclear:b=>del('plan',b.dataset.k),
+  ding:b=>{const p=S.plan.get(b.dataset.k);const n=addShop(ingList(S.meals.get(p?.m)?.ing));toast(n?`${n} vörur settar á listann`:'Allt er þegar á listanum')},
+  sadd:()=>{const n=addShop($('shopIn').value.split(','));$('shopIn').value='';$('shopIn').focus();if(!n)toast('Þegar á listanum')},
+  sdel:b=>del('shop',b.dataset.id),
+  sclear:()=>{[...S.shop].filter(([,s])=>s.done).forEach(([id])=>del('shop',id))},
+  scopy:()=>{const t=[...S.shop.values()].filter(s=>!s.done).sort((a,b)=>a.t-b.t).map(s=>'• '+s.name).join('\n');if(!t){toast('Ekkert að afrita');return}navigator.clipboard.writeText(t).then(()=>toast('Listinn afritaður'),()=>toast('Afritun tókst ekki'))},
+  sugg:()=>{newSugg();renderSugg()},
+  place:b=>{const m=S.meals.get(b.dataset.m);if(m)setDay(b.dataset.k,{id:b.dataset.m,...m})},
+  edit:b=>openEd(b.dataset.m),
+  madd:b=>{const c=b.dataset.c,i=$('ma-'+c),v=i.value.trim();if(!v)return;put('meals',uid(),{name:v,cat:c,ing:'',o:Date.now()});setTimeout(()=>$('ma-'+c)?.focus(),0)},
+  cdel:b=>{if(!armed(b))return;const id=b.dataset.id;mealsOf(id).forEach(m=>del('meals',m.id));del('cats',id)},
+  cadd:()=>{const v=$('catIn').value.trim();if(!v)return;addCat(v);$('catIn').value=''},
+  imp:()=>{let n=0,t=Date.now();$('impIn').value.split('\n').forEach(l=>{const i=l.indexOf(':');if(i<1)return;const cn=l.slice(0,i).trim();
+      let c=sortedCats().find(c=>c.name.toLowerCase()===cn.toLowerCase());const cid=c?c.id:addCat(cn);
+      l.slice(i+1).split(',').map(s=>s.trim()).filter(Boolean).forEach(name=>{put('meals',uid(),{name,cat:cid,ing:'',o:t++});n++})});
+    $('impIn').value='';toast(n?`${n} réttir fluttir inn`:'Ekkert fannst — notaðu „Flokkur: réttur, réttur“')},
+  close:closeAll,eclose:closeAll,
+  choose:b=>{const m=S.meals.get(b.dataset.m);setDay(pickKey,{id:b.dataset.m,...m});closeAll()},
+  rand:()=>{const cs=menuCats();if(!cs.length)return;const m=pickMeal(cs[Math.floor(Math.random()*cs.length)].id,recentIds());setDay(pickKey,m);closeAll()},
+  custom:()=>{const v=$('pickC').value.trim();if(!v)return;put('plan',pickKey,{name:v,m:null,c:null});closeAll()},
+  esave:()=>{const m=S.meals.get(edId),n=$('edN').value.trim();if(!m||!n)return;put('meals',edId,{...m,name:n,cat:$('edC').value,ing:ingList($('edI').value).join(', ')});closeAll()},
+  edel:b=>{if(!armed(b))return;del('meals',edId);closeAll()},
+  eplace:()=>{const m=S.meals.get(edId);if(!m)return;setDay($('edD').value,{id:edId,...m,name:$('edN').value.trim()||m.name});closeAll();toast('Réttur settur á matseðilinn')}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&A[b.dataset.act]){A[b.dataset.act](b);return}if(e.target.classList.contains('ov'))closeAll()});
+document.addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.shop){const s=S.shop.get(t.dataset.shop);if(s)put('shop',t.dataset.shop,{...s,done:t.checked})}
+  if(t.dataset.cat){const c=S.cats.get(t.dataset.cat);if(c)put('cats',t.dataset.cat,{...c,inMenu:t.checked})}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll();if(e.key!=='Enter')return;const t=e.target;
+  if(t.id==='shopIn')A.sadd();else if(t.id==='catIn')A.cadd();else if(t.id==='pickC')A.custom();else if(t.dataset.enter==='madd')A.madd(t);else if(t.id==='edN')A.esave()});
+$('pickQ').addEventListener('input',renderPick);
+
+/* ---- gögn ---- */
+const DEF={'Súpa':['Chicken noodle soup','Italian wedding soup','Gulrótarsúpa','Tomato bisque'],'Hakk':['Lasagne','Kúfkas','Pítur','Hakk og spaghetti','Chilli','Hamborgari',"Shepherd's pie"],'Kjúklingur':['Kjúklingaborgari','Tacos','Sætkartöflu kjúklingaréttur','Heill kjúklingur','Kjúklingaleggir og hrísgrjón/kartöflur','Quesadillas','Kjúklingasalat','Crepes'],'Grænmetisréttur':['Chili sans carne','Grænmetislasagne','Grænmetisbuff með rauðrófusalati','Blómkálssteik','Buddha bowl'],'Fiskur':['Ofnbakaður fiskur með osti og grænmeti','Lax','Steiktur fiskur'],'Afgangur':['Pylsur','Grjónagrautur'],'Viðhafnarmáltíð':['Bautasneið','Spjótaveisla']};
+function goLocal(){
+  if(ready)return;ready=true;status('Vistast aðeins í þessum vafra',true);
+  let raw=null;try{raw=JSON.parse(localStorage.getItem(LKEY))}catch(e){}
+  if(raw)Object.keys(S).forEach(k=>S[k]=new Map(raw[k]||[]));
+  else{let o=0;Object.entries(DEF).forEach(([cn,ms],i)=>{const cid='c'+i;S.cats.set(cid,{name:cn,color:PAL[i%PAL.length],inMenu:cn!=='Viðhafnarmáltíð',o:i});ms.forEach(n=>S.meals.set(uid(),{name:n,cat:cid,ing:'',o:o++}))});saveLocal()}
+  renderAll();
+}
+function renderAll(){renderWeek();renderShop();renderSugg();renderCats()}
+renderAll();
+const fallback=setTimeout(goLocal,10000);
+(async()=>{
+  const d=window.claude?.use?await window.claude.use('db').catch(()=>null):null;
+  if(!d){clearTimeout(fallback);goLocal();return}
+  clearTimeout(fallback);db=d;ready=false;const got=new Set;
+  ['cats','meals','shop','plan'].forEach(col=>db.collection(col).onSnapshot(snap=>{
+    S[col]=new Map(snap.docs.map(x=>[x.id,x.data()]));got.add(col);
+    if(!ready&&got.size===4){ready=true;status('Sameiginlegt — vistast sjálfkrafa');renderAll()}else if(ready)renderFor(col)
+  },()=>status('Tenging rofnaði',true)));
+})();
+}
+</script>
+</body>
+</html>
